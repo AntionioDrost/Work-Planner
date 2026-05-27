@@ -1,7 +1,0 @@
-# One employee name per line (must match the Name column in your Excel).
-# These employees are allowed to be scheduled on "web shifts".
-#
-# Example:
-# Jane Doe
-# John Smith
-

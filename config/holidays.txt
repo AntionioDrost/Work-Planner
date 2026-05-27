@@ -1,5 +1,0 @@
-# One date per line. Lines starting with # are ignored.
-# Example:
-# 2026-01-01
-# 2026-04-27
-

@@ -749,7 +749,14 @@ export function DayScheduleEditor({
                                 {section.slots.map(slot => {
                                   const slotWarnings = getSlotWarnings(slot);
                                   const qualifiedEmployees = getQualifiedEmployeesForSlot(data, slot);
-                                  const meta = SLOT_KIND_META[slot.kind];
+                                  const isBuddySlot = slot.employeeName
+                                    ? schedule.employeeSchedules[slot.employeeName]?.some(
+                                        shift => shift.day === slot.day && shift.type === slot.type && shift.isBuddy
+                                      )
+                                    : false;
+                                  const meta = isBuddySlot
+                                    ? { ...SLOT_KIND_META.normal, label: 'BUDDY', tone: 'bg-amber-100 text-amber-800 border border-amber-200' }
+                                    : SLOT_KIND_META[slot.kind];
                                   const isExtraWebShift = removableExtraWebSlotIds.has(slot.id);
                                   const isExtraRevisionShift = removableExtraRevisionSlotIds.has(slot.id);
                                   const canRemoveSpecialShift =

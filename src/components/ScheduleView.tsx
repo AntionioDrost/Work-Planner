@@ -59,6 +59,7 @@ export function ScheduleView({
     );
 
   const formatShiftLabel = (shift: AssignedShift) => {
+    if (shift.isBuddy) return `${shift.type === 'Morning' ? '09:00 - 13:00' : '13:00 - 17:00'} (BUDDY)`;
     const time = shift.type === 'Morning' ? '9:00-13:00' : '13:00-17:00';
     const suffix = shift.isWeb ? ' (Web)' : shift.isWebRevision ? ' (Web Rev)' : '';
     return `${time}${suffix}`;
@@ -108,7 +109,7 @@ export function ScheduleView({
     const exportData: any[] = [];
     
     // Header
-    const header = ['Name', 'Total Assigned Hrs', 'Total Preferred Hrs', ...data.days];
+    const header = ['Name', 'Total Assigned Hrs', 'Buddy Hours', 'Total Preferred Hrs', ...data.days];
     exportData.push(header);
 
     // Rows
@@ -116,6 +117,7 @@ export function ScheduleView({
       const row: any[] = [
         emp.name,
         schedule.stats[emp.name].totalAssignedHours,
+        schedule.stats[emp.name].totalBuddyHours ?? 0,
         schedule.stats[emp.name].totalPreferredHours
       ];
 
@@ -127,8 +129,8 @@ export function ScheduleView({
           row.push('');
         } else if (shifts.length === 2) {
           const [s1, s2] = shifts;
-          const type1 = s1.isWeb ? ' (Web)' : s1.isWebRevision ? ' (Web Rev)' : '';
-          const type2 = s2.isWeb ? ' (Web)' : s2.isWebRevision ? ' (Web Rev)' : '';
+          const type1 = s1.isBuddy ? ' (Buddy)' : s1.isWeb ? ' (Web)' : s1.isWebRevision ? ' (Web Rev)' : '';
+          const type2 = s2.isBuddy ? ' (Buddy)' : s2.isWeb ? ' (Web)' : s2.isWebRevision ? ' (Web Rev)' : '';
           if (s1.type === 'Morning' && s2.type === 'Afternoon' && type1 === type2) {
             row.push('9:00-17:00' + type1);
           } else {
@@ -272,6 +274,12 @@ export function ScheduleView({
             <h4 className="font-medium text-rose-800">Calendar export failed</h4>
             <p className="text-sm text-rose-700 mt-1">{calendarExportError}</p>
           </div>
+        </div>
+      )}
+
+      {schedule.buddyProgress && Object.values(schedule.buddyProgress).some(progress => progress.remaining > 0) && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Buddyshifts niet volledig geplaatst: {Object.entries(schedule.buddyProgress).filter(([, progress]) => progress.remaining > 0).map(([name, progress]) => `${name}: ${progress.remaining}`).join(', ')}.
         </div>
       )}
 
@@ -531,12 +539,12 @@ export function ScheduleView({
                               <div className="flex flex-col gap-1">
                                 {shifts.map((s, i) => (
                                   <span key={i} className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                                    s.isWeb ? 'bg-blue-50 text-blue-700 border border-blue-200' : 
+                                    s.isBuddy ? 'bg-amber-50 text-amber-700 border border-amber-200' : s.isWeb ? 'bg-blue-50 text-blue-700 border border-blue-200' :
                                     s.isWebRevision ? 'bg-purple-50 text-purple-700 border border-purple-200' : 
                                     'bg-slate-100 text-slate-700 border border-slate-200'
                                   }`}>
                                     {s.type === 'Morning' ? '09:00 - 13:00' : '13:00 - 17:00'}
-                                    {s.isWeb && ' (W)'}
+                                    {s.isBuddy ? ' (BUDDY)' : s.isWeb && ' (W)'}
                                     {s.isWebRevision && ' (R)'}
                                   </span>
                                 ))}

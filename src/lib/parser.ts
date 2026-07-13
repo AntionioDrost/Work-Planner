@@ -29,6 +29,7 @@ export interface EmployeeData {
   weeklyPreferredHoursOverride: Record<string, number | null>;
   weeklyMaxHoursOverride: Record<string, number | null>;
   fullDayPriority: number;
+  buddyShiftsRemaining?: number;
 }
 
 export const DEFAULT_CONTRACT_HOURS = 8;
@@ -37,6 +38,9 @@ export const normalizeEmployeeData = (employee: EmployeeData): EmployeeData => (
   ...employee,
   isWebRevision: employee.isWebRevision ?? false,
   isWebOnly: employee.isWebOnly ?? false,
+  buddyShiftsRemaining: Number.isFinite(employee.buddyShiftsRemaining)
+    ? Math.max(0, Math.round(employee.buddyShiftsRemaining))
+    : 0,
   contractHours:
     typeof employee.contractHours === 'number' && Number.isFinite(employee.contractHours)
       ? employee.contractHours
@@ -221,6 +225,7 @@ export async function parseExcel(file: File): Promise<ParsedData> {
               weeklyPreferredHoursOverride,
               weeklyMaxHoursOverride,
               fullDayPriority: 0,
+              buddyShiftsRemaining: 0,
             });
           }
         }

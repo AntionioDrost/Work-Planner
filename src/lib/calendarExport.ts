@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { ParsedData } from './parser';
 import { AssignedShift, ScheduleResult } from './scheduler';
 
-type ShiftKind = 'normal' | 'web' | 'revision';
+type ShiftKind = 'normal' | 'web' | 'revision' | 'buddy';
 
 interface ParsedDayLabel {
   weekToken: string;
@@ -516,12 +516,14 @@ const resolveParsedDayLabel = (
 };
 
 const getShiftKind = (shift: AssignedShift): ShiftKind => {
+  if (shift.isBuddy) return 'buddy';
   if (shift.isWebRevision) return 'revision';
   if (shift.isWeb) return 'web';
   return 'normal';
 };
 
 const getShiftLabel = (shift: AssignedShift) => {
+  if (shift.isBuddy) return 'Buddy';
   if (shift.isWebRevision) return 'Web Revision';
   if (shift.isWeb) return 'Web';
   return 'Normal';
@@ -553,6 +555,8 @@ const getSummaryForShiftKinds = (kinds: ShiftKind[]) => {
         return 'Work Shift (Web)';
       case 'revision':
         return 'Work Shift (Web Revision)';
+      case 'buddy':
+        return 'Buddyshift';
       default:
         return 'Work Shift';
     }
